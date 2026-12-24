@@ -12,7 +12,10 @@ and it shows up  on your Kindle.No pernament storage in ur device.
 It is meant for temporary pictures, with an optional clock on top. It shows
 PNG and JPEG files only, not a web browser or screen mirroring.
 
-Made in mind for touchscreen Kindles with KOReader 2025.10 or newer.
+Made in mind for touchscreen Kindles with KOReader 2025.10 or newer
+<img width="485" height="1071" alt="image" src="https://github.com/user-attachments/assets/109602a9-b4fe-49ca-a039-a3f99fec0c7f" />
+<img width="1193" height="808" alt="image" src="https://github.com/user-attachments/assets/f2248bf8-01b8-4382-a29b-e9e790c1fe20" />
+
 
 
 
