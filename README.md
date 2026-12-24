@@ -1,4 +1,4 @@
-# Glance<img width="1024" height="1024" alt="Gemini_Generated_Image" src="https://github.com/user-attachments/assets/955266cb-b361-4565-904a-c96b834c2db4" />
+# Glance<img width="220" height="220" alt="Gemini_Generated_Image" src="https://github.com/user-attachments/assets/955266cb-b361-4565-904a-c96b834c2db4" />
 
 
 Sometimes you just need something from your PC or phone in front of you
