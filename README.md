@@ -2,27 +2,29 @@
 
 Sometimes you just need something from your PC or phone in front of you
 map or puzzle from a game, screaanshot  of your desktop, a Wikipedia page, a
-drawing reference.
+drawing reference. Since im using my Kindle all the time and it was just laying here... 
+what would be better then just click a button and send a temporary screanshot there that deletes itself automatically
+so it doesnt take space up. 
 
 Take a screenshot or pick a photo, send it from your browser
 and it shows up  on your Kindle.No pernament storage in ur device.
 
 It is meant for temporary pictures, with an optional clock on top. It shows
-PNG and JPEG pictures only, not live web pages or screen mirroring.
+PNG and JPEG files only, not a web browser or screen mirroring.
 
-For touchscreen Kindles with KOReader 2025.10 or newer.
+Made in mind for touchscreen Kindles with KOReader 2025.10 or newer.
 
 
 
-Built by Michal Krejčí and corrections made by AI (Discord: *musasenpai*)if errors occure pls send me ur crashreport on discord 
+Built by Michal Krejčí and corrections made by AI (Discord: *musasenpai*)if errors occure pls send me ur crashreport on discord or redddit u/musasenpaii
 
-Version: 2.0, working on PaperWhite 10th gen 2018
+Version: 2.0, working on PaperWhite 10th gen 2018 /4gb storage
 
 ## 
 
 ## First plugin I made
 
-* this is the first plugin i ever made so im sorry if any errors occure. Im not reponsible for demage of your device.
+* this is the first plugin i ever made so im sorry if any errors occure.Tested only on a Kindle Basic (2019) 10th gen. No known errors 
 
 
 
@@ -30,7 +32,7 @@ Version: 2.0, working on PaperWhite 10th gen 2018
 
 1. Connect the Kindle to your computer.
 2. Copy the whole `glance.koplugin` folder into `koreader/plugins/`.
-3. Eject and restart KOReader
+3. Eject and restart KOReader if files were sent wirelessly
 
 
 
@@ -67,16 +69,6 @@ With **Keep showing** on, closing the tab and silence are ignored; use this on
 phones, which pause background tabs or to keep Glance open for longe period of time
 
 
-
-
-
-## Fixed address
-
-In your router, reserve an IP for the Kindle (DHCP reservation), then bookmark
-it. On a phone hotspot the address is different; check Glance > Address.
-
-
-
 ## Good to know
 
 * The connection has **NO PASSWORD OR ENCRYPTION**. **Anyone on the same Wi-Fi can
@@ -106,12 +98,10 @@ hotspots and guest networks block devices from reaching each other.
 * `glance\\\\\\\_view.lua`: drawing on the screen
 * `glance\\\\\\\_store.lua`: pictures and settings
 * `web/`: browser page and logo
+In the future, I'm planning to add an option to connect with glance.local or smt simillar (mDNS) instead of needing to type out your IP adress... truthfuly
+no idea how to do that so we keep that for next version haha 
 
-
-
-## Intended behaviour
-
-Start only from the menu or gesture (no auto-start). Returns to the book or library afterwards. Clock sits in a box over the picture with the date
-as `13.04.2004`, no battery on purpose. Picture and clock rotate separately. No grayscale
-conversion. The address shows small until a browser connects.
+Thank you for trying my plugin out o7 please send me your expirience with it on 
+discord: musasenpai
+reddit:u/musasenpaii
 
