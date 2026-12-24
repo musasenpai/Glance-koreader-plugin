@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glance</title><link rel="icon" href="/icon.png">
+<style>
+:root{--bg:#f2f1ec;--card:#fff;--fg:#1d222a;--mut:#636b76;--line:#d6d5ce;color-scheme:light}
+:root[data-theme=dark]{--bg:#141518;--card:#1f2125;--fg:#f0f0ec;--mut:#a2a8b1;--line:#3a3d44;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:16px 16px 70px;display:grid;gap:20px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+header img{width:44px;height:44px}
+:root[data-theme=dark] header img{filter:invert(.92)}
+h1{margin:0;font-size:24px;flex:1}
+h2{margin:0;font-size:16px}
+#status{font-size:13px;color:var(--mut)}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:720px){main{grid-template-columns:1.4fr 1fr}}
+button,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+input{flex:1;min-width:0;cursor:text}
+#drop{min-height:260px;border:2px dashed var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;text-align:center}
+#drop.over{border-color:var(--fg)}
+#preview{max-width:100%;max-height:340px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:3px}
+.seg button{border:0;background:none;min-height:38px;color:var(--mut)}
+.seg button.on{background:var(--fg);color:var(--bg)}
+#saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.item{position:relative;min-width:0;font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.item .thumb{width:100%;height:100px;padding:0;overflow:hidden;display:block}
+.item img{width:100%;height:100%;object-fit:cover}
+.item .x{position:absolute;top:0;right:0;width:34px;min-height:34px;padding:0}
+footer{position:fixed;right:10px;bottom:6px;text-align:right;font-size:11px;opacity:.35;pointer-events:none}
+</style></head><body>
+<main>
+<header><img src="/logo.png" alt=""><h1>Glance</h1><span id="status">Connecting…</span><button id="theme" aria-label="Switch light or dark mode"></button></header>
+<section>
+<div id="drop"><img id="preview" alt="Current picture" hidden><strong>Paste (Ctrl+V), drop or choose a picture</strong>
+<small>Supported: PNG, JPG, JPEG</small>
+<button id="choose">Choose picture</button><input id="file" type="file" accept="image/png,image/jpeg" hidden></div>
+<div class="row"><input id="name" placeholder="Name this picture" maxlength="40" aria-label="Picture name"><button id="save">Save</button></div>
+<h2>Saved</h2><div id="saved"></div>
+</section>
+<section id="controls"></section>
+</main>
+<footer>built by: Michal Krejčí<br>discord: <i>musasenpai</i></footer>
+<script>
+const $=id=>document.getElementById(id);
+let shown='', ended=false, screenSide=1600, hold=0;
+// Keeps an error visible for a while.
+function fail(text){hold=Date.now()+6000;$('status').textContent=text}
+
+function theme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'☀️':'🌙'}
+let stored; try{stored=localStorage.getItem('theme')}catch(e){}
+theme(stored||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';theme(t);try{localStorage.setItem('theme',t)}catch(e){}};
+
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',body,headers:{'X-Glance':'1'}});
+  if(!r.ok) throw new Error(await r.text());
+}
+async function act(url,body){
+  try{ended=false;await post(url,body);hold=0;await refresh();return true}
+  catch(e){fail(e instanceof TypeError?'Failed. Is Glance running?':e.message);return false}
+}
+
+const rows=[['Clock','clock','Off','On'],['Picture size','fill','Fit','Fill'],
+ ['Picture direction','pic_h','Vertical','Horizontal'],['Clock direction','clock_h','Vertical','Horizontal'],
+ ['Keep showing','keep','Off','On']];
+for(const [label,key,a,b] of rows){
+  const row=document.createElement('div');row.className='row';row.append(label);
+  const seg=document.createElement('div');seg.className='seg';
+  [a,b].forEach((text,i)=>{const btn=document.createElement('button');btn.textContent=text;btn.id=key+i;
+    btn.onclick=()=>act('/set?key='+key+'&value='+i);seg.append(btn)});
+  row.append(seg);$('controls').append(row);
+}
+const end=document.createElement('button');end.textContent='End session';
+end.onclick=async()=>{try{await post('/end');ended=true;$('status').textContent='Session ended'}catch(e){$('status').textContent='Not running'}};
+$('controls').append(end);
+
+async function refresh(){
+  const s=await (await fetch('/state',{cache:'no-store'})).json();
+  for(const [,key] of rows){$(key+0).className=s[key]?'':'on';$(key+1).className=s[key]?'on':''}
+  screenSide=s.screen||1600;
+  $('preview').hidden=!s.picture;
+  const src='/img?id=current&v='+s.version;
+  if(s.picture&&$('preview').getAttribute('src')!==src)$('preview').src=src;
+  const list=Array.isArray(s.saved)?s.saved:[];
+  const sig=JSON.stringify(list);
+  if(sig!==shown){shown=sig;$('saved').replaceChildren(...list.map(card))}
+}
+function card(item){
+  const d=document.createElement('div');d.className='item';
+  const show=document.createElement('button');show.className='thumb';show.setAttribute('aria-label','Show '+item.name);
+  const img=document.createElement('img');img.src='/img?id='+item.id;img.alt='';show.append(img);
+  show.onclick=()=>act('/show?id='+item.id);
+  const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete '+item.name);
+  x.onclick=()=>act('/delete?id='+item.id);
+  d.append(show,x,item.name);return d;
+}
+
+// Shrink in the browser and send as JPEG, which is light work for the Kindle.
+async function sendPicture(file){
+  if(!file)return;
+  if(!/^image\/(png|jpeg)$/.test(file.type))return fail('Only PNG and JPEG pictures');
+  $('status').textContent='Sending…';
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    img.src=url;await img.decode();
+    // Enough detail to fill this Kindle's screen, without sending more.
+    const k=Math.min(1,Math.max(1600,screenSide)/Math.max(img.width,img.height),screenSide/Math.min(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(done=>c.toBlob(done,'image/jpeg',0.92));
+    if(await act('/upload',blob))ping();
+  }catch(e){fail('Could not read that picture')}
+  finally{URL.revokeObjectURL(url)}
+}
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=e=>{sendPicture(e.target.files[0]);e.target.value=''};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();sendPicture(f)}});
+addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
+addEventListener('dragleave',()=>$('drop').classList.remove('over'));
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');sendPicture(e.dataTransfer.files[0])});
+$('save').onclick=async()=>{if(await act('/save?name='+encodeURIComponent($('name').value.trim())))$('name').value=''};
+
+let online=false;
+async function ping(){
+  if(ended)return;
+  try{await post('/ping');if(Date.now()>hold)$('status').textContent='● Connected';if(!online){online=true;await refresh()}}
+  catch(e){online=false;$('status').textContent='Glance is not running'}
+}
+setInterval(ping,3000);ping();
+// Also pick up changes made from another device.
+setInterval(()=>{if(online&&!ended&&!document.hidden)refresh().catch(()=>{})},15000);
+addEventListener('pagehide',()=>{if(!ended)fetch('/bye',{method:'POST',keepalive:true,headers:{'X-Glance':'1'}})});
+addEventListener('pageshow',e=>{if(e.persisted)ping()});
+</script></body></html>
