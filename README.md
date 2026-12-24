@@ -21,7 +21,7 @@ Made in mind for touchscreen Kindles with KOReader 2025.10 or newer
 
 
 
-Built by Michal Krejčí and corrections made by AI (Discord: *musasenpai*)if errors occure pls send me ur crashreport on discord or redddit u/musasenpaii
+Built by Michal Krejčí and corrections stevewilldoot69 (Discord: *musasenpai*)if errors occure pls send me ur crashreport on discord or redddit u/musasenpaii
 
 Version: 2.0, working on PaperWhite 10th gen 2018 /4gb storage
 
