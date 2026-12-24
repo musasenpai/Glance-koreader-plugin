@@ -1,8 +1,9 @@
-# Glance<img width="220" height="220" alt="Gemini_Generated_Image" src="https://github.com/user-attachments/assets/955266cb-b361-4565-904a-c96b834c2db4" />
+# Glance
+<img width="220" height="220" alt="Gemini_Generated_Image" src="https://github.com/user-attachments/assets/955266cb-b361-4565-904a-c96b834c2db4" />
 
 
 Sometimes you just need something from your PC or phone in front of you
-map or puzzle from a game, screaanshot  of your desktop, a Wikipedia page, a
+map or puzzle from a game, screanshot  of your desktop, a Wikipedia page, a
 drawing reference. Since im using my Kindle all the time and it was just laying here... 
 what would be better then just click a button and send a temporary screanshot there that deletes itself automatically
 so it doesnt take space up. 
