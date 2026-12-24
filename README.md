@@ -98,6 +98,7 @@ hotspots and guest networks block devices from reaching each other.
 * `glance\\\\\\\_view.lua`: drawing on the screen
 * `glance\\\\\\\_store.lua`: pictures and settings
 * `web/`: browser page and logo
+
 In the future, I'm planning to add an option to connect with glance.local or smt simillar (mDNS) instead of needing to type out your IP adress... truthfuly
 no idea how to do that so we keep that for next version haha 
 
